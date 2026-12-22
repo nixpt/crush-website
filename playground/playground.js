@@ -468,7 +468,9 @@ function classify(error) {
             grant: cannot.length ? null : can,
         };
     }
-    let m = error.match(/unknown capability: (fs\.\w+): (.+)/);
+    // Only a path refusal: a missing file also fails as "fs.read: …". (Older
+    // builds put "unknown capability: " in front.)
+    let m = error.match(/(fs\.\w+): ((?:absolute paths are not allowed|path escapes sandbox root).*)/);
     if (m) {
         return {
             kind: 'refused',
